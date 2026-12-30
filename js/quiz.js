@@ -63,21 +63,87 @@ SAS San Antonio|Spurs|
 TOR Toronto|Raptors|
 UTA Utah|Jazz|
 WAS Washington|Wizards|`,
+  mlb: `ARI Arizona|Diamondbacks|D-backs
+ATH |Athletics|A's|Oakland,Sacramento,Las Vegas|Athletics (baseball)
+ATL Atlanta|Braves|
+BAL Baltimore|Orioles|O's
+BOS Boston|Red Sox|
+CHC Chicago|Cubs|
+CHW Chicago|White Sox|
+CIN Cincinnati|Reds|
+CLE Cleveland|Guardians|Guards
+COL Colorado|Rockies|
+DET Detroit|Tigers|
+HOU Houston|Astros|'Stros
+KC Kansas City|Royals|
+LAA Los Angeles|Angels|Halos
+LAD Los Angeles|Dodgers|
+MIA Miami|Marlins|
+MIL Milwaukee|Brewers|
+MIN Minnesota|Twins|
+NYM New York|Mets|
+NYY New York|Yankees|Yanks
+PHI Philadelphia|Phillies|Phils
+PIT Pittsburgh|Pirates|Bucs
+SD San Diego|Padres|
+SF San Francisco|Giants|
+SEA Seattle|Mariners|M's
+STL St. Louis|Cardinals|Cards
+TB Tampa Bay|Rays|
+TEX Texas|Rangers|||Texas Rangers (baseball)
+TOR Toronto|Blue Jays|Jays
+WSH Washington|Nationals|Nats`,
+  nhl: `ANA Anaheim|Ducks|
+BOS Boston|Bruins|
+BUF Buffalo|Sabres|
+CGY Calgary|Flames|
+CAR Carolina|Hurricanes|Canes
+CHI Chicago|Blackhawks|
+COL Colorado|Avalanche|Avs
+CBJ Columbus|Blue Jackets|Jackets
+DAL Dallas|Stars|
+DET Detroit|Red Wings|Wings
+EDM Edmonton|Oilers|
+FLA Florida|Panthers|
+LAK Los Angeles|Kings|
+MIN Minnesota|Wild|
+MTL Montreal|Canadiens|Habs
+NSH Nashville|Predators|Preds
+NJD New Jersey|Devils|
+NYI New York|Islanders|Isles
+NYR New York|Rangers|
+OTT Ottawa|Senators|Sens
+PHI Philadelphia|Flyers|
+PIT Pittsburgh|Penguins|Pens
+SJS San Jose|Sharks|
+SEA Seattle|Kraken|
+STL St. Louis|Blues|
+TBL Tampa Bay|Lightning|Bolts
+TOR Toronto|Maple Leafs|Leafs
+UTA Utah|Mammoth|
+VAN Vancouver|Canucks|Nucks
+VGK Vegas|Golden Knights|Knights|Las Vegas
+WSH Washington|Capitals|Caps
+WPG Winnipeg|Jets|`,
 };
 
 export const leagues = Object.fromEntries(Object.entries(rows).map(([league, text]) => [
   league,
   text.split("\n").map(line => {
     const [code, rest] = [line.slice(0, line.indexOf(" ")), line.slice(line.indexOf(" ") + 1)];
-    const [place, name, aliases] = rest.split("|");
-    return { league, code, place, name, aliases: aliases ? aliases.split(",") : [] };
+    const [place, name, aliases, extraPlaces, article] = rest.split("|");
+    const list = text => text ? text.split(",") : [];
+    return {
+      league, code, place, name, aliases: list(aliases), extraPlaces: list(extraPlaces),
+      article: article || [place, name].filter(Boolean).join(" "),
+    };
   }),
 ]));
 
 export const teams = Object.values(leagues).flat();
 
 export function fullName(team) {
-  return `${team.place} ${team.name}`;
+  return [team.place, team.name].filter(Boolean).join(" ");
 }
 
 export function shuffled(list) {
@@ -90,20 +156,28 @@ export function shuffled(list) {
 }
 
 function normalize(text) {
-  return text.trim().toLowerCase()
+  return text.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/(^|\s)st\.?(?=\s)/g, "$1saint")
     .replace(/^l\.?\s?a\.?(?=\s|$)/, "los angeles")
     .replace(/^n\.?\s?y\.?(?=\s|$)/, "new york")
     .replace(/[^a-z0-9]/g, "");
 }
 
-function placeIsShared(team) {
-  return leagues[team.league].filter(other => other.place === team.place).length > 1;
+function places(team) {
+  return [team.place, ...team.extraPlaces].filter(Boolean);
+}
+
+function placeIsShared(place, league) {
+  return leagues[league].filter(other => places(other).includes(place)).length > 1;
 }
 
 export function acceptedAnswers(team) {
   const names = [team.name, ...team.aliases];
-  const answers = [...names, ...names.map(name => `${team.place} ${name}`)];
-  if (!placeIsShared(team)) answers.push(team.place);
+  const answers = [...names];
+  for (const place of places(team)) {
+    answers.push(...names.map(name => `${place} ${name}`));
+    if (!placeIsShared(place, team.league)) answers.push(place);
+  }
   return new Set(answers.map(normalize));
 }
 

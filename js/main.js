@@ -16,10 +16,10 @@ const replay = document.querySelector("#replay");
 const scoreTable = document.querySelector("#score-table");
 const scoreRows = document.querySelector("#score-rows");
 const modePrompt = document.querySelector("#mode-prompt");
-const leagueButtons = {
-  nfl: document.querySelector("#nfl-league"),
-  nba: document.querySelector("#nba-league"),
-};
+const leagueNames = { nfl: "NFL", nba: "NBA", mlb: "MLB", nhl: "NHL" };
+const leagueButtons = Object.fromEntries(Object.keys(leagueNames).map(name =>
+  [name, document.querySelector(`#${name}-league`)]
+));
 const playMode = document.querySelector("#play-mode");
 const studyMode = document.querySelector("#study-mode");
 const studyPrev = document.querySelector("#study-prev");
@@ -37,24 +37,14 @@ const closeSuggestions = bindSuggestions(
   () => teamNames[league],
 );
 
-const gameConfigs = {
-  nfl: {
-    teams: leagues.nfl,
-    storageKey: "sports-teams:nfl:v1",
-    studyStorageKey: "sports-teams:nfl-study:v1",
-    prompt: "Which NFL team has this logo?",
-    studyPrompt: "Browse NFL logos and reveal their teams.",
-    noun: "NFL teams",
-  },
-  nba: {
-    teams: leagues.nba,
-    storageKey: "sports-teams:nba:v1",
-    studyStorageKey: "sports-teams:nba-study:v1",
-    prompt: "Which NBA team has this logo?",
-    studyPrompt: "Browse NBA logos and reveal their teams.",
-    noun: "NBA teams",
-  },
-};
+const gameConfigs = Object.fromEntries(Object.entries(leagueNames).map(([name, label]) => [name, {
+  teams: leagues[name],
+  storageKey: `sports-teams:${name}:v1`,
+  studyStorageKey: `sports-teams:${name}-study:v1`,
+  prompt: `Which ${label} team has this logo?`,
+  studyPrompt: `Browse ${label} logos and reveal their teams.`,
+  noun: `${label} teams`,
+}]));
 const viewStorageKey = "sports-teams:view:v1";
 
 let league = "nfl";
