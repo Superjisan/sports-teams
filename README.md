@@ -6,13 +6,17 @@ An answer counts if it names the team's area, its team name, both, or a common n
 
 ## Run locally
 
-After cloning, run `bun run logos` once while online to fetch the logos that are not in the repository (see below).  Then run `bun start` and open `http://localhost:8000`.  Set `PORT` to use a different port.  A local server works without internet access, including on the first visit.  On an HTTPS host, open the quiz and wait for **Ready to play offline** to cache the page and its logos in the browser.
+Run `bun start` and open `http://localhost:8000`.  Set `PORT` to use a different port.  A local server works without internet access, including on the first visit.  On an HTTPS host, open the quiz and wait for **Ready to play offline** to cache the page and its logos in the browser.
 
 ## Logos
 
-Each team's logo is the infobox image of its English Wikipedia article.  The repository holds only the logos marked public domain.  The rest are marked fair use and listed in `.gitignore`, so `bun run logos` downloads them into `logos/` instead.  The script skips files that already exist; to refresh one, delete it and run the script again.  The script stops with an error if a team's article is missing or has no image, which is also how a renamed or relocated team shows up.
+Each team's logo is the infobox image of its English Wikipedia article.  Logos marked public domain are copied into `logos/`.  The rest are marked fair use, so the quiz loads them from Wikimedia (`upload.wikimedia.org`, listed in `js/remote-logos.js`) instead of hosting copies.  The first visit needs Wikimedia to be reachable; after that the service worker keeps them for offline play.  To refresh the list, run `bun run logos` while online.  It rewrites `logos/SOURCES.md` and `js/remote-logos.js`, and downloads any public-domain logo missing from `logos/`.  The script stops with an error if a team's article is missing or has no image, which is also how a renamed or relocated team shows up.
 
 Team logos are trademarks of their teams and leagues.  Most are marked fair use on Wikipedia, a license that covers Wikipedia's own use and does not carry over.  `logos/SOURCES.md` lists each file's source page and license.
+
+## Deploy
+
+The site is static: GitHub Pages serves `main` from the repository root.  `.nojekyll` turns off Jekyll processing.
 
 ## Tests
 

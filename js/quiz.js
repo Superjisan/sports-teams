@@ -1,3 +1,5 @@
+import { remoteLogos } from "./remote-logos.js";
+
 const rows = {
   nfl: `ARI Arizona|Cardinals|Cards
 ATL Atlanta|Falcons|
@@ -110,6 +112,14 @@ export function isCorrect(guess, team) {
   return normalized !== "" && acceptedAnswers(team).has(normalized);
 }
 
+export function logoKey(team) {
+  return `${team.league}-${team.code.toLowerCase()}`;
+}
+
+export function localLogoUrl(team) {
+  return `./logos/${logoKey(team)}.svg`;
+}
+
 export function logoUrl(team) {
-  return `./logos/${team.league}-${team.code.toLowerCase()}.svg`;
+  return remoteLogos[logoKey(team)] ?? localLogoUrl(team);
 }

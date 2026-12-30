@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { join } from "node:path";
-import { isCorrect, leagues, logoUrl, shuffled, teams } from "../js/quiz.js";
+import { isCorrect, leagues, localLogoUrl, logoUrl, shuffled, teams } from "../js/quiz.js";
+import { remoteLogos } from "../js/remote-logos.js";
 
 const team = (league, code) => leagues[league].find(other => other.code === code);
 
@@ -13,10 +14,17 @@ test("includes 32 NFL and 30 NBA teams with distinct codes and names", () => {
   }
 });
 
-test("every team has a logo file", async () => {
+test("every team's logo is either in the repository or on Wikimedia, not both", async () => {
   for (const each of teams) {
-    expect(await Bun.file(join(import.meta.dir, "..", logoUrl(each))).exists()).toBe(true);
+    const local = await Bun.file(join(import.meta.dir, "..", localLogoUrl(each))).exists();
+    const url = logoUrl(each);
+    if (url.startsWith("./")) expect(local).toBe(true);
+    else {
+      expect(url).toStartWith("https://upload.wikimedia.org/");
+      expect(local).toBe(false);
+    }
   }
+  expect(Object.keys(remoteLogos).every(key => teams.some(each => `${each.league}-${each.code.toLowerCase()}` === key))).toBe(true);
 });
 
 test("a game includes each team once without changing the source order", () => {

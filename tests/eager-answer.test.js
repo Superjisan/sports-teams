@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { leagues } from "../js/quiz.js";
+import { leagues, logoUrl } from "../js/quiz.js";
 
 class Element extends EventTarget {
   children = [];
@@ -69,7 +69,7 @@ test("eager answers advance and each league and mode keep their own progress", a
     const click = selector => element(selector).dispatchEvent(new Event("click"));
     const nfl = () => read("sports-teams:nfl:v1");
 
-    expect(logo.src).toBe("./logos/nfl-ari.svg");
+    expect(logo.src).toBe(logoUrl(leagues.nfl.find(({ code }) => code === "ARI")));
     type("Card");
     logo.dispatchEvent(new Event("load"));
     expect(nfl().index).toBe(0);
@@ -94,22 +94,22 @@ test("eager answers advance and each league and mode keep their own progress", a
     click("#study-mode");
     expect(element("#guess-form").hidden).toBe(true);
     expect(element("#score-table").hidden).toBe(true);
-    expect(logo.src).toBe("./logos/nfl-was.svg");
+    expect(logo.src).toBe(logoUrl(leagues.nfl.find(({ code }) => code === "WAS")));
     expect(element("#study-name").textContent).toBe("");
     click("#study-reveal");
     expect(element("#study-name").textContent).toBe("Washington Commanders");
     click("#study-prev");
-    expect(logo.src).toBe("./logos/nfl-ari.svg");
+    expect(logo.src).toBe(logoUrl(leagues.nfl.find(({ code }) => code === "ARI")));
     click("#study-next");
     click("#study-next");
     expect(read("sports-teams:nfl-study:v1")).toEqual({ studying: true, index: 1, codes: [...nflCodes].reverse() });
-    expect(logo.src).toBe("./logos/nfl-ten.svg");
+    expect(logo.src).toBe(logoUrl(leagues.nfl.find(({ code }) => code === "TEN")));
     logo.dispatchEvent(new Event("load"));
     expect(nfl().guesses).toEqual(["Cards", "Atlanta Falcons"]);
 
     click("#play-mode");
     expect(element("#guess-form").hidden).toBe(false);
-    expect(logo.src).toBe("./logos/nfl-bal.svg");
+    expect(logo.src).toBe(logoUrl(leagues.nfl.find(({ code }) => code === "BAL")));
     expect(answer.value).toBe("Bal");
     expect(element("#score").textContent).toBe("Score: 2");
 
@@ -119,12 +119,12 @@ test("eager answers advance and each league and mode keep their own progress", a
     expect(element("#mode-prompt").textContent).toBe("Which NBA team has this logo?");
     expect(element("#round").textContent).toBe("Logo 1 of 30");
     expect(element("#score").textContent).toBe("Score: 0");
-    expect(logo.src).toBe("./logos/nba-was.svg");
+    expect(logo.src).toBe(logoUrl(leagues.nba.find(({ code }) => code === "WAS")));
     logo.dispatchEvent(new Event("load"));
     type("Washington");
     const nba = () => read("sports-teams:nba:v1");
     expect(nba().guesses).toEqual(["Washington"]);
-    expect(logo.src).toBe("./logos/nba-uta.svg");
+    expect(logo.src).toBe(logoUrl(leagues.nba.find(({ code }) => code === "UTA")));
     logo.dispatchEvent(new Event("load"));
     click("#skip");
     expect(element("#feedback").textContent).toBe("Skipped. The answer was Utah Jazz.");
@@ -137,7 +137,7 @@ test("eager answers advance and each league and mode keep their own progress", a
 
     click("#nfl-league");
     expect(element("#study-name").textContent).toBe("");
-    expect(logo.src).toBe("./logos/nfl-ten.svg");
+    expect(logo.src).toBe(logoUrl(leagues.nfl.find(({ code }) => code === "TEN")));
 
     click("#play-mode");
     expect(element("#round").textContent).toBe("Logo 3 of 32");
