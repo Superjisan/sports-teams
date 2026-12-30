@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Name every NFL and NBA team from its logo.">
+  <title>Sports Teams</title>
+  <meta name="theme-color" content="#163955">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Sports Teams</h1>
+      <p id="mode-prompt">Which NFL team has this logo?</p>
+    </header>
+
+    <section class="quiz" aria-label="Team logos">
+      <div class="mode-toggle" role="group" aria-label="League">
+        <button id="nfl-league" type="button" aria-pressed="true">NFL</button>
+        <button id="nba-league" type="button" aria-pressed="false">NBA</button>
+      </div>
+      <div class="mode-toggle" role="group" aria-label="Game mode">
+        <button id="play-mode" type="button" aria-pressed="true">Play</button>
+        <button id="study-mode" type="button" aria-pressed="false">Study</button>
+      </div>
+      <div class="stats">
+        <span id="round"></span>
+        <span id="score"></span>
+      </div>
+      <div id="logo-area" class="logo-area">
+        <img id="logo" alt="Team logo to identify" hidden>
+        <p id="logo-message">Loading logo…</p>
+      </div>
+      <div id="study-controls" hidden>
+        <p id="study-name" role="status"></p>
+        <div class="actions">
+          <button id="study-prev" type="button" class="secondary">Previous logo</button>
+          <button id="study-reveal" type="button" aria-controls="study-name" aria-expanded="false">Reveal team</button>
+          <button id="study-next" type="button" class="secondary">Next logo</button>
+        </div>
+      </div>
+      <form id="guess-form">
+        <label id="answer-label" for="answer">Team or city</label>
+        <div class="answer-wrapper">
+          <input id="answer" type="text" role="combobox" aria-autocomplete="list"
+            aria-controls="answer-suggestions" aria-expanded="false"
+            autocomplete="off" spellcheck="false" required>
+          <div id="answer-suggestions" role="listbox" aria-label="Matching teams" hidden></div>
+        </div>
+        <div class="actions">
+          <button id="submit" type="submit">Check answer</button>
+          <button id="skip" type="button" class="secondary">Skip</button>
+          <button id="next" type="button" hidden>Next logo</button>
+        </div>
+      </form>
+      <p id="feedback" role="status"></p>
+      <button id="replay" type="button" hidden>Play again</button>
+      <table id="score-table" hidden>
+        <caption>Round results</caption>
+        <thead>
+          <tr>
+            <th scope="col">Team</th>
+            <th scope="col">Your guess</th>
+            <th scope="col">Result</th>
+          </tr>
+        </thead>
+        <tbody id="score-rows"></tbody>
+      </table>
+    </section>
+    <footer>
+      <p id="offline-status" role="status" hidden></p>
+      Logos from <a href="https://en.wikipedia.org/">Wikipedia</a> and <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>.  Team logos are trademarks of their teams and leagues.  <a href="./logos/SOURCES.md">Sources and licenses</a>.
+    </footer>
+    <noscript>Enable JavaScript to play the quiz.</noscript>
+  </main>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+import { expect, test } from "bun:test";
+import { join } from "node:path";
+import { isCorrect, leagues, logoUrl, shuffled, teams } from "../js/quiz.js";
+
+const team = (league, code) => leagues[league].find(other => other.code === code);
+
+test("includes 32 NFL and 30 NBA teams with distinct codes and names", () => {
+  expect(leagues.nfl).toHaveLength(32);
+  expect(leagues.nba).toHaveLength(30);
+  for (const list of Object.values(leagues)) {
+    expect(new Set(list.map(({ code }) => code)).size).toBe(list.length);
+    expect(new Set(list.map(({ name }) => name)).size).toBe(list.length);
+  }
+});
+
+test("every team has a logo file", async () => {
+  for (const each of teams) {
+    expect(await Bun.file(join(import.meta.dir, "..", logoUrl(each))).exists()).toBe(true);
+  }
+});
+
+test("a game includes each team once without changing the source order", () => {
+  const original = [...leagues.nba];
+  expect(new Set(shuffled(leagues.nba))).toEqual(new Set(original));
+  expect(leagues.nba).toEqual(original);
+});
+
+test("accepts the area, the team name, the full name or a nickname", () => {
+  const patriots = team("nfl", "NE");
+  for (const guess of ["pats", "Patriots", "New England", "  new   england patriots ", "New England Pats"]) {
+    expect(isCorrect(guess, patriots)).toBe(true);
+  }
+  expect(isCorrect("Pat", patriots)).toBe(false);
+  expect(isCorrect("Boston", patriots)).toBe(false);
+  expect(isCorrect("", patriots)).toBe(false);
+});
+
+test("ignores spacing and punctuation", () => {
+  expect(isCorrect("trailblazers", team("nba", "POR"))).toBe(true);
+  expect(isCorrect("Blazers", team("nba", "POR"))).toBe(true);
+  expect(isCorrect("Philadelphia 76 ers", team("nba", "PHI"))).toBe(true);
+  expect(isCorrect("t-wolves", team("nba", "MIN"))).toBe(true);
+  expect(isCorrect("gmen", team("nfl", "NYG"))).toBe(true);
+});
+
+test("a place shared by two teams in a league is not enough on its own", () => {
+  expect(isCorrect("Los Angeles", team("nfl", "LAR"))).toBe(false);
+  expect(isCorrect("LA", team("nba", "LAL"))).toBe(false);
+  expect(isCorrect("New York", team("nfl", "NYJ"))).toBe(false);
+  expect(isCorrect("LA Rams", team("nfl", "LAR"))).toBe(true);
+  expect(isCorrect("L.A. Lakers", team("nba", "LAL"))).toBe(true);
+  expect(isCorrect("NY Giants", team("nfl", "NYG"))).toBe(true);
+  expect(isCorrect("New York", team("nba", "NYK"))).toBe(true);
+  expect(isCorrect("Lakers", team("nba", "LAL"))).toBe(true);
+});
+
+test("an answer only counts for its own league's team", () => {
+  expect(isCorrect("Bucs", team("nba", "MIL"))).toBe(false);
+  expect(isCorrect("Bucks", team("nba", "MIL"))).toBe(true);
+  expect(isCorrect("Bucs", team("nfl", "TB"))).toBe(true);
+});

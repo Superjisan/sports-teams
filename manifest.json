@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "Sports Teams",
+  "short_name": "Teams",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef3f7",
+  "theme_color": "#163955",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
