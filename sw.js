@@ -1,7 +1,7 @@
 import { logoUrl, teams } from "./js/quiz.js";
 
 const cachePrefix = `sports-teams:${self.registration.scope}:`;
-const cacheName = `${cachePrefix}v2`;
+const cacheName = `${cachePrefix}v3`;
 const shellFiles = [
   "./index.html",
   "./styles.css",
@@ -11,6 +11,14 @@ const shellFiles = [
   "./js/remote-logos.js",
   "./js/suggestions.js",
   "./icons/icon.svg",
+  "./icons/favicon.ico",
+  "./icons/favicon-16x16.png",
+  "./icons/favicon-32x32.png",
+  "./icons/apple-touch-icon.png",
+  "./icons/android-chrome-192x192.png",
+  "./icons/android-chrome-512x512.png",
+  "./icons/android-chrome-192x192-maskable.png",
+  "./icons/android-chrome-512x512-maskable.png",
 ];
 const assetUrls = new Set([...shellFiles, ...teams.map(logoUrl)]
   .map(path => new URL(path, self.registration.scope).href));
