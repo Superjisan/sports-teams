@@ -29,7 +29,7 @@ const chunks = (list, size) => Array.from({ length: Math.ceil(list.length / size
 const plain = html => html?.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim() ?? "";
 
 const articleImages = new Map();
-for (const batch of chunks(teams.map(fullName), 50)) {
+for (const batch of chunks(teams.map(({ article }) => article), 50)) {
   const { pages } = await query({
     titles: batch.join("|"), prop: "pageimages", piprop: "name", pilicense: "any", pilimit: "50",
   });
@@ -54,17 +54,18 @@ const isPublicDomain = license => /^(public domain|pd)\b/i.test(license);
 for (const team of teams) {
   const title = fullName(team);
   try {
-    const page = articleImages.get(title);
-    if (!page || page.missing) throw new Error(`no Wikipedia article titled "${title}"`);
-    if (!page.pageimage) throw new Error(`article "${title}" has no infobox image`);
+    const page = articleImages.get(team.article);
+    if (!page || page.missing) throw new Error(`no Wikipedia article titled "${team.article}"`);
+    if (!page.pageimage) throw new Error(`article "${team.article}" has no infobox image`);
     const info = fileInfo.get(page.pageimage) ?? fileInfo.get(page.pageimage.replaceAll("_", " "));
     if (!info) throw new Error(`no file info for ${page.pageimage}`);
-    if (info.mime !== "image/svg+xml") throw new Error(`${page.pageimage} is ${info.mime}, not SVG`);
+    if (!["image/svg+xml", "image/png"].includes(info.mime)) throw new Error(`${page.pageimage} is ${info.mime}`);
 
     const repository = info.url.includes("/wikipedia/commons/") ? "Commons" : "English Wikipedia";
     const license = plain(info.extmetadata?.LicenseShortName?.value) || "unknown";
     const fileUrl = info.url.split("?")[0];
     if (isPublicDomain(license)) {
+      if (info.mime !== "image/svg+xml") throw new Error(`${page.pageimage} is public domain but ${info.mime}, not SVG`);
       const destination = Bun.file(join(root, localLogoUrl(team)));
       if (!(await destination.exists())) {
         await Bun.write(destination, await (await politeFetch(fileUrl)).arrayBuffer());

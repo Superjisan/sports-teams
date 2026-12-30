@@ -2,6 +2,7 @@
   "id": "./",
   "name": "Sports Teams",
   "short_name": "Teams",
+  "description": "Name every NFL, NBA, MLB and NHL team from its logo.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

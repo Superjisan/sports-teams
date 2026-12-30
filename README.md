@@ -1,8 +1,8 @@
 # Sports Teams
 
-Name every NFL and NBA team from its logo.  Each game shuffles one league's teams (32 NFL, 30 NBA) and tracks how many you identify.  Switch between **NFL** and **NBA**, and between **Play** and **Study** modes; each league keeps its own saved progress.
+Name every NFL, NBA, MLB and NHL team from its logo.  Each game shuffles one league's teams (32 NFL, 30 NBA, 30 MLB, 32 NHL) and tracks how many you identify.  Switch between **NFL**, **NBA**, **MLB** and **NHL**, and between **Play** and **Study** modes; each league keeps its own saved progress.
 
-An answer counts if it names the team's area, its team name, both, or a common nickname: "New England", "Patriots", "New England Patriots" and "Pats" all work.  Where two teams in a league share an area (the Giants and Jets, the Rams and Chargers, the Lakers and Clippers), the area alone is not enough.  Nicknames live in `js/quiz.js`.
+An answer counts if it names the team's area, its team name, both, or a common nickname: "New England", "Patriots", "New England Patriots" and "Pats" all work.  Where two teams in a league share an area (for example the Giants and Jets, the Cubs and White Sox, the Rangers and Islanders), the area alone is not enough.  The Athletics have no city in their name, so "Athletics" and "A's" work, and so do their past and planned homes: Oakland, Sacramento and Las Vegas.  Nicknames live in `js/quiz.js`.
 
 ## Run locally
 

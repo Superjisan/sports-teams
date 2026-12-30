@@ -1,7 +1,7 @@
 import { logoUrl, teams } from "./js/quiz.js";
 
 const cachePrefix = `sports-teams:${self.registration.scope}:`;
-const cacheName = `${cachePrefix}v3`;
+const cacheName = `${cachePrefix}v4`;
 const shellFiles = [
   "./index.html",
   "./styles.css",

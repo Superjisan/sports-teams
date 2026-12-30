@@ -144,6 +144,31 @@ test("eager answers advance and each league and mode keep their own progress", a
     expect(element("#score").textContent).toBe("Score: 2");
     expect(answer.value).toBe("Bal");
 
+    click("#mlb-league");
+    expect(read("sports-teams:view:v1")).toEqual({ league: "mlb", studying: false });
+    expect(element("#mode-prompt").textContent).toBe("Which MLB team has this logo?");
+    expect(element("#round").textContent).toBe("Logo 1 of 30");
+    const mlb = () => read("sports-teams:mlb:v1");
+    const shownMlb = leagues.mlb.find(team => logoUrl(team) === logo.src);
+    expect(shownMlb).toBeDefined();
+    logo.dispatchEvent(new Event("load"));
+    click("#skip");
+    expect(mlb().guesses).toEqual([null]);
+    expect(mlb().codes[0]).toBe(shownMlb.code);
+
+    click("#nhl-league");
+    expect(element("#mode-prompt").textContent).toBe("Which NHL team has this logo?");
+    expect(element("#round").textContent).toBe("Logo 1 of 32");
+    expect(element("#score").textContent).toBe("Score: 0");
+
+    click("#mlb-league");
+    expect(element("#next").hidden).toBe(false);
+    expect(mlb().guesses).toEqual([null]);
+
+    click("#nfl-league");
+    expect(element("#round").textContent).toBe("Logo 3 of 32");
+    expect(nfl().guesses).toEqual(["Cards", "Atlanta Falcons"]);
+
     click("#nba-league");
     expect(element("#feedback").textContent).toBe("Skipped. The answer was Utah Jazz.");
     expect(element("#next").hidden).toBe(false);

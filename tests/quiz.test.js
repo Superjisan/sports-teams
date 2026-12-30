@@ -1,13 +1,15 @@
 import { expect, test } from "bun:test";
 import { join } from "node:path";
-import { isCorrect, leagues, localLogoUrl, logoUrl, shuffled, teams } from "../js/quiz.js";
+import { fullName, isCorrect, leagues, localLogoUrl, logoUrl, shuffled, teams } from "../js/quiz.js";
 import { remoteLogos } from "../js/remote-logos.js";
 
 const team = (league, code) => leagues[league].find(other => other.code === code);
 
-test("includes 32 NFL and 30 NBA teams with distinct codes and names", () => {
+test("includes 32 NFL, 30 NBA, 30 MLB and 32 NHL teams with distinct codes and names", () => {
   expect(leagues.nfl).toHaveLength(32);
   expect(leagues.nba).toHaveLength(30);
+  expect(leagues.mlb).toHaveLength(30);
+  expect(leagues.nhl).toHaveLength(32);
   for (const list of Object.values(leagues)) {
     expect(new Set(list.map(({ code }) => code)).size).toBe(list.length);
     expect(new Set(list.map(({ name }) => name)).size).toBe(list.length);
@@ -66,4 +68,42 @@ test("an answer only counts for its own league's team", () => {
   expect(isCorrect("Bucs", team("nba", "MIL"))).toBe(false);
   expect(isCorrect("Bucks", team("nba", "MIL"))).toBe(true);
   expect(isCorrect("Bucs", team("nfl", "TB"))).toBe(true);
+});
+
+test("the Athletics count by name or by any past or planned home", () => {
+  const athletics = team("mlb", "ATH");
+  expect(fullName(athletics)).toBe("Athletics");
+  for (const guess of ["Athletics", "A's", "As", "Oakland", "Oakland A's", "Sacramento Athletics", "Las Vegas", "las vegas athletics"]) {
+    expect(isCorrect(guess, athletics)).toBe(true);
+  }
+  expect(isCorrect("Athletic", athletics)).toBe(false);
+});
+
+test("accents and St. are matched loosely", () => {
+  for (const guess of ["St Louis Blues", "St. Louis", "Saint Louis", "Blues"]) {
+    expect(isCorrect(guess, team("nhl", "STL"))).toBe(true);
+  }
+  for (const guess of ["Montreal", "Montréal Canadiens", "Habs"]) {
+    expect(isCorrect(guess, team("nhl", "MTL"))).toBe(true);
+  }
+  expect(isCorrect("Las Vegas", team("nhl", "VGK"))).toBe(true);
+  expect(isCorrect("Vegas Knights", team("nhl", "VGK"))).toBe(true);
+});
+
+test("MLB and NHL shared places need the team name", () => {
+  expect(isCorrect("Chicago", team("mlb", "CHC"))).toBe(false);
+  expect(isCorrect("Chicago White Sox", team("mlb", "CHW"))).toBe(true);
+  expect(isCorrect("LA", team("mlb", "LAD"))).toBe(false);
+  expect(isCorrect("New York", team("nhl", "NYR"))).toBe(false);
+  expect(isCorrect("NY Rangers", team("nhl", "NYR"))).toBe(true);
+  expect(isCorrect("Chicago", team("nhl", "CHI"))).toBe(true);
+});
+
+test("the same nickname works in each league it belongs to", () => {
+  expect(isCorrect("Rangers", team("mlb", "TEX"))).toBe(true);
+  expect(isCorrect("Rangers", team("nhl", "NYR"))).toBe(true);
+  expect(isCorrect("Kings", team("nhl", "LAK"))).toBe(true);
+  expect(isCorrect("Kings", team("nba", "SAC"))).toBe(true);
+  expect(isCorrect("Cards", team("mlb", "STL"))).toBe(true);
+  expect(isCorrect("Bucs", team("mlb", "PIT"))).toBe(true);
 });
